@@ -1,0 +1,1 @@
+{"name":"spirit-trail-demo","version":"1.0.0","type":"module","scripts":{"dev":"vite","start:game":"vite --host 127.0.0.1 --open","build":"vite build --base=/SpiritTrail_demo/","preview":"vite preview"},"dependencies":{"phaser":"^3.90.0"},"devDependencies":{"vite":"^7.0.0"}}

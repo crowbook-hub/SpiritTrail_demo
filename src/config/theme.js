@@ -1,0 +1,1 @@
+export const THEME={bg:0x0b1224,panel:0x17213b,panel2:0x223052,text:'#eef4ff',muted:'#91a4c8',accent:0x66e0c2,accentCss:'#66e0c2',danger:0xf06c75,gold:0xf2c66d,fire:0xf07850,water:0x55a8df,wood:0x6fc47d,neutral:0xa7b0c0};

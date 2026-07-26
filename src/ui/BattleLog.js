@@ -1,0 +1,1 @@
+import {THEME} from '../config/theme.js';export class BattleLog{constructor(scene,x,y){this.lines=[];this.text=scene.add.text(x,y,'战斗开始！',{fontSize:'18px',color:THEME.text,lineSpacing:7,wordWrap:{width:500}})}add(s){this.lines.push(s);this.lines=this.lines.slice(-4);this.text.setText(this.lines.join('\n'))}}

@@ -1,0 +1,1 @@
+import {levelExperience} from '../data/progression.js';export class ExperienceBar{constructor(scene,x,y,w=260){this.bg=scene.add.rectangle(x,y,w,9,0x30394f).setOrigin(0,.5);this.fill=scene.add.rectangle(x,y,0,7,0x65bfea).setOrigin(0,.5);this.w=w}set(m){this.fill.width=this.w*Math.min(1,m.exp/(levelExperience[m.level]||1))}}

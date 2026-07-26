@@ -1,0 +1,1 @@
+export class HealthBar{constructor(scene,x,y,w=260){this.scene=scene;this.x=x;this.y=y;this.w=w;this.bg=scene.add.rectangle(x,y,w,16,0x30394f).setOrigin(0,.5);this.fill=scene.add.rectangle(x,y,w,12,0x65d68a).setOrigin(0,.5)}set(value,max){const r=Math.max(0,Math.min(1,value/max));this.fill.width=this.w*r;this.fill.setFillStyle(r<.3?0xef6673:r<.6?0xf0c55e:0x65d68a)}}
