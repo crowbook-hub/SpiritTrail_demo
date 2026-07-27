@@ -480,14 +480,14 @@ export class BattleScene extends BaseScene {
 
     const enemyPanel = this.add.graphics();
     enemyPanel.fillStyle(0x382f36, 0.96);
-    enemyPanel.fillPoints([{x:760,y:72},{x:1080,y:72},{x:1054,y:146},{x:734,y:146}], true);
+    enemyPanel.fillPoints([{x:390,y:185},{x:710,y:185},{x:684,y:259},{x:364,y:259}], true);
     enemyPanel.lineStyle(2, this.actualType === "elite" ? 0xd987f0 : this.actualType === "boss" ? THEME.danger : THEME.gold, 1);
-    enemyPanel.strokePoints([{x:760,y:72},{x:1080,y:72},{x:1054,y:146},{x:734,y:146}], true);
-    this.add.text(760, 80, `${enemySpecies.name}${eliteTag || bossTag}  Lv.${this.enemy.level}`, {fontSize: "18px", fontStyle: "bold", color: THEME.text});
-    this.add.text(1038, 82, enemySpecies.type.toUpperCase(), {fontSize: "14px", color: THEME.muted}).setOrigin(1, 0);
-    this.eHp = new HealthBar(this, 760, 116, 278, THEME.danger);
+    enemyPanel.strokePoints([{x:390,y:185},{x:710,y:185},{x:684,y:259},{x:364,y:259}], true);
+    this.add.text(390, 193, `${enemySpecies.name}${eliteTag || bossTag}  Lv.${this.enemy.level}`, {fontSize: "18px", fontStyle: "bold", color: THEME.text});
+    this.add.text(668, 195, enemySpecies.type.toUpperCase(), {fontSize: "14px", color: THEME.muted}).setOrigin(1, 0);
+    this.eHp = new HealthBar(this, 390, 229, 278, THEME.danger);
     this.eHp.set(this.enemy.currentHp, this.enemy.maxOverride || statsOf(this.enemy).maxHp);
-    this.eMp = new HealthBar(this, 760, 134, 278, 0x4f8fe8);
+    this.eMp = new HealthBar(this, 390, 247, 278, 0x4f8fe8);
     this.eMp.set(this.enemy.currentMp, statsOf(this.enemy).maxMp);
 
     const playerPanel = this.add.graphics();
@@ -497,9 +497,9 @@ export class BattleScene extends BaseScene {
     playerPanel.strokePoints([{x:41,y:460},{x:463,y:460},{x:498,y:552},{x:73,y:552}], true);
     this.add.text(68, 470, `${playerSpecies.name}  Lv.${this.player.level}`, {fontSize: "21px", fontStyle: "bold", color: THEME.text});
     this.add.text(438, 472, playerSpecies.type.toUpperCase(), {fontSize: "16px", color: THEME.muted}).setOrigin(1, 0);
-    this.pHp = new HealthBar(this, 68, 520, 350, 0x65d68a);
+    this.pHp = new HealthBar(this, 90, 520, 340, 0x65d68a);
     this.pHp.set(this.player.currentHp, statsOf(this.player).maxHp);
-    this.pMp = new HealthBar(this, 68, 540, 350, 0x4f8fe8);
+    this.pMp = new HealthBar(this, 90, 540, 340, 0x4f8fe8);
     this.pMp.set(this.player.currentMp, statsOf(this.player).maxMp);
     this.enemyG = renderMonster(this, 250, 235, this.enemy.speciesId, 1.15);
     this.playerG = renderMonster(this, 955, 420, this.player.speciesId, 1.65, {backView:true});
@@ -515,9 +515,11 @@ export class BattleScene extends BaseScene {
     actions.push({label:`捕捉 ×${GameState.data.devices}`,run:() => this.capture(),kind:"capture"});
     actions.push({label:"撤退",run:() => this.run(),kind:"run"});
     this.skillButtons = [];
-    actions.forEach((action,index) => {
-      const column=index%4,row=Math.floor(index/4);
-      const button=this.button(690+column*145,585+row*62,action.label,action.run,{width:135});
+    let skillColumn=0, utilityColumn=0;
+    actions.forEach((action) => {
+      const isSkill=action.kind==="skill";
+      const column=isSkill?skillColumn++:utilityColumn++;
+      const button=this.button(690+column*145,isSkill?585:647,action.label,action.run,{width:135});
       this.buttons.push(button);
       if(action.kind==="skill"){
         button.skillId=action.id;
