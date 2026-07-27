@@ -167,7 +167,12 @@ export class BattleScene extends BaseScene {
     // 每次选择攻击后都重新比较当前出战灵兽的速度；同速时随机先手。
     const first =
         playerSpeed === enemySpeed ? Math.random() < 0.5 : playerSpeed > enemySpeed,
-      acts = first
+      acts = skill === "dodge"
+        ? [
+            [this.player, this.enemy, skill, true],
+            [this.enemy, this.player, enemySkill, false],
+          ]
+        : first
         ? [
             [this.player, this.enemy, skill, true],
             [this.enemy, this.player, enemySkill, false],
@@ -206,7 +211,27 @@ export class BattleScene extends BaseScene {
   async doAttack(a, d, s, isPlayer) {
     if (d === this.player && this.playerDodging) {
       this.playerDodging = false;
-      this.log.add(`${monsters[this.player.speciesId].name} 闪开了攻击！`);
+      const attackType = skills[s].type;
+      const playerType = monsters[this.player.speciesId].type;
+      const penetratesDodge = typeMultiplier(attackType, playerType) > 1;
+      if (penetratesDodge) {
+        const attackerStats = statsOf(a);
+        const defenderStats = statsOf(d);
+        const fullDamage = Math.max(
+          1,
+          Math.round(
+            (skills[s].power + attackerStats.attack - defenderStats.defense * 0.5) *
+              1.25 *
+              (0.9 + Math.random() * 0.2),
+          ),
+        );
+        const chipDamage = Math.max(1, Math.ceil(fullDamage * 0.1));
+        d.currentHp = Math.max(0, d.currentHp - chipDamage);
+        this.log.add(`闪避成功，但属性克制造成了 ${chipDamage} 点穿透伤害！`);
+        this.pHp.set(this.player.currentHp, statsOf(this.player).maxHp);
+      } else {
+        this.log.add(`${monsters[this.player.speciesId].name} 完全闪开了攻击！`);
+      }
       this.tweens.add({targets:this.playerG,x:this.playerG.x+38,duration:110,yoyo:true});
       this.pMp.set(this.player.currentMp, statsOf(this.player).maxMp);
       await wait(this, 350);
