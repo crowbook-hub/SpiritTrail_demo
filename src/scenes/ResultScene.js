@@ -50,7 +50,7 @@ export class ResultScene extends BaseScene {
         confirmModal(
           this,
           this.defeat
-            ? "开始新的远征？图鉴发现记录会保留。"
+            ? "开始新的远征？"
             : "确定清除当前远征并重新开始？",
           () => {
             GameState.newGame();
