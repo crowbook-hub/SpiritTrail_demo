@@ -42,12 +42,22 @@ export class ResultScene extends BaseScene {
     this.button(this.defeat ? 520 : 640, 600, "返回标题", () =>
       this.scene.start("StartScene"),
     );
-    this.button(this.defeat ? 760 : 860, 600, "清档重开", () =>
-      confirmModal(this, "确定清除存档并重新开始？", () => {
-        GameState.clear();
-        GameState.newGame();
-        this.scene.start("StarterScene");
-      }),
+    this.button(
+      this.defeat ? 760 : 860,
+      600,
+      this.defeat ? "开始新远征" : "清档重开",
+      () =>
+        confirmModal(
+          this,
+          this.defeat
+            ? "开始新的远征？图鉴发现记录会保留。"
+            : "确定清除当前远征并重新开始？",
+          () => {
+            GameState.newGame();
+            this.scene.start("StarterScene");
+          },
+        ),
+      { width: 210 },
     );
   }
 }
