@@ -24,7 +24,7 @@ export class StartScene extends BaseScene{
   const hasSave=SaveSystem.hasValidSave();
   this.button(640,320,'开始新远征',()=>{
    const start=()=>{GameState.newGame();this.scene.start('StarterScene')};
-   hasSave?confirmModal(this,'已有远征记录，确定覆盖并重新开始？',start):start();
+   hasSave?confirmModal(this,'已有远征记录，是否重新开始？',start):start();
   },{width:280});
   this.button(640,385,'继续远征',()=>{
    GameState.load();
