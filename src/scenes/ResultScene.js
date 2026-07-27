@@ -1,6 +1,5 @@
 import { BaseScene } from "./BaseScene.js";
 import { GameState } from "../systems/GameState.js";
-import { monsters } from "../data/monsters.js";
 import { confirmModal } from "../ui/ConfirmationModal.js";
 import { THEME } from "../config/theme.js";
 export class ResultScene extends BaseScene {
@@ -28,7 +27,7 @@ export class ResultScene extends BaseScene {
       .text(
         640,
         335,
-        `总战斗次数　${s.battles}\n胜利次数　　${s.wins}\n永久阵亡　　${s.deaths || 0}\n捕捉尝试　　${s.captureAttempts}\n捕捉成功　　${s.captures}\n已获得种类　${new Set(d.obtained).size}\n\n当前队伍：${d.team.length ? d.team.map((m) => monsters[m.speciesId].name + " Lv." + m.level).join("、") : "无幸存精灵"}`,
+        `总战斗次数　${s.battles}\n胜利次数　　${s.wins}\n永久阵亡　　${s.deaths || 0}\n捕捉尝试　　${s.captureAttempts}\n捕捉成功　　${s.captures}\n已获得种类　${new Set(d.obtained).size}`,
         {
           fontSize: "24px",
           color: THEME.text,
