@@ -28,10 +28,14 @@ export class StartScene extends BaseScene{
   },{width:280});
   this.button(640,385,'继续远征',()=>{
    GameState.load();
-   const target=GameState.data.runFailed?'ResultScene':GameState.data.starterChosen?'MapScene':'StarterScene';
-   this.scene.start(target,GameState.data.runFailed?{defeat:true}:undefined);
+   if(GameState.data.runFailed){
+    GameState.newGame();
+    this.scene.start('StarterScene');
+    return;
+   }
+   const target=GameState.data.starterChosen?'MapScene':'StarterScene';
+   this.scene.start(target);
   },{width:280,disabled:!hasSave});
-  this.button(640,450,'清除存档',()=>confirmModal(this,'确定永久清除本地存档？',()=>{GameState.clear();this.scene.restart()}),{width:280,disabled:!hasSave});
   this.add.text(640,665,'鼠标点击操作　·　进度自动保存在本地',{fontSize:'15px',color:'#a8bfca'}).setOrigin(.5);
   this.tweens.add({targets:this.add.circle(640,138,98,THEME.accent,.08),alpha:.18,scale:1.12,duration:1800,yoyo:true,repeat:-1,ease:'Sine.easeInOut'});
  }
