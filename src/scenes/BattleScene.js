@@ -208,6 +208,8 @@ export class BattleScene extends BaseScene {
       this.playerDodging = false;
       this.log.add(`${monsters[this.player.speciesId].name} 闪开了攻击！`);
       this.tweens.add({targets:this.playerG,x:this.playerG.x+38,duration:110,yoyo:true});
+      this.eMp.set(this.enemy.currentMp, statsOf(this.enemy).maxMp);
+      this.pMp.set(this.player.currentMp, statsOf(this.player).maxMp);
       await wait(this, 350);
       return;
     }
@@ -298,12 +300,16 @@ export class BattleScene extends BaseScene {
     }
     this.log.add("捕捉失败！敌方展开反击");
     GameState.save();
-    await this.doAttack(
-      this.enemy,
-      this.player,
-      monsters[this.enemy.speciesId].skills[0],
-      false,
+    const counterSkill = monsters[this.enemy.speciesId].skills.find(
+      (id) => skills[id].mpCost <= this.enemy.currentMp,
     );
+    if (counterSkill) {
+      this.enemy.currentMp -= skills[counterSkill].mpCost;
+      await this.doAttack(this.enemy, this.player, counterSkill, false);
+    } else {
+      this.log.add(`${monsters[this.enemy.speciesId].name} MP 不足，无法反击。`);
+      this.eMp.set(this.enemy.currentMp, statsOf(this.enemy).maxMp);
+    }
     if (this.player.currentHp <= 0) {
       this.permanentDeath(this.player);
       if (!GameState.data.team.some((m) => m.currentHp > 0)) return this.lose();
