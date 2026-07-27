@@ -51,7 +51,9 @@ export class BattleScene extends BaseScene {
         es.attack * ((this.stage.atkMod || 1) - 1),
       );
     this.player = GameState.data.team.find((m) => m.currentHp > 0);
-    this.player.currentMp = statsOf(this.player).maxMp;
+    GameState.data.team.forEach((monster) => {
+      monster.currentMp = statsOf(monster).maxMp;
+    });
     this.enemy.currentMp = statsOf(this.enemy).maxMp;
     this.battleStarterInstanceId = this.player.instanceId;
     GameState.data.discovered = [
@@ -131,6 +133,9 @@ export class BattleScene extends BaseScene {
         GameState.data.devices > 0 &&
         this.enemy.currentHp / max <= 0.7;
     this.captureBtn?.setDisabled(!cap || this.lock);
+    const mustEndTurn = this.player.currentMp < 2;
+    this.skillButtons?.forEach((button) => button.setVisible(!mustEndTurn));
+    this.endTurnBtn?.setVisible(mustEndTurn).setDisabled(this.lock);
     this.buttons?.forEach((b) => {
       if (b !== this.captureBtn)
         b.setDisabled(
@@ -155,8 +160,8 @@ export class BattleScene extends BaseScene {
     );
     const enemySkill = affordableEnemySkills[
       Math.floor(Math.random() * affordableEnemySkills.length)
-    ] || "tackle";
-    this.enemy.currentMp -= skills[enemySkill].mpCost;
+    ] || null;
+    if (enemySkill) this.enemy.currentMp -= skills[enemySkill].mpCost;
     const playerSpeed = statsOf(this.player).speed;
     const enemySpeed = statsOf(this.enemy).speed;
     // 每次选择攻击后都重新比较当前出战灵兽的速度；同速时随机先手。
@@ -173,7 +178,18 @@ export class BattleScene extends BaseScene {
           ];
     for (const [a, d, s, isPlayer] of acts) {
       if (a.currentHp <= 0 || d.currentHp <= 0) continue;
-      await this.doAttack(a, d, s, isPlayer);
+      if (!s) {
+        this.log.add(`${monsters[a.speciesId].name} MP 不足，结束了回合。`);
+        continue;
+      }
+      if (s === "dodge") {
+        this.playerDodging = true;
+        this.log.add(`${monsters[this.player.speciesId].name} 进入闪避姿态！`);
+        this.tweens.add({targets:this.playerG,x:this.playerG.x+28,duration:110,yoyo:true});
+        await wait(this, 350);
+      } else {
+        await this.doAttack(a, d, s, isPlayer);
+      }
       if (d.currentHp <= 0) {
         if (d === this.enemy) return this.win();
         this.permanentDeath(d);
@@ -182,11 +198,19 @@ export class BattleScene extends BaseScene {
         return this.forceSwitch();
       }
     }
+    this.playerDodging = false;
     this.round++;
     this.lock = false;
     this.updateButtons();
   }
   async doAttack(a, d, s, isPlayer) {
+    if (d === this.player && this.playerDodging) {
+      this.playerDodging = false;
+      this.log.add(`${monsters[this.player.speciesId].name} 闪开了攻击！`);
+      this.tweens.add({targets:this.playerG,x:this.playerG.x+38,duration:110,yoyo:true});
+      await wait(this, 350);
+      return;
+    }
     const r = attack(a, d, s),
       g = isPlayer ? this.playerG : this.enemyG,
       target = isPlayer ? this.enemyG : this.playerG;
@@ -285,6 +309,30 @@ export class BattleScene extends BaseScene {
       if (!GameState.data.team.some((m) => m.currentHp > 0)) return this.lose();
       return this.forceSwitch();
     }
+    this.lock = false;
+    this.updateButtons();
+  }
+  async endTurn() {
+    if (this.lock) return;
+    this.lock = true;
+    this.updateButtons();
+    this.log.add(`${monsters[this.player.speciesId].name} 结束了回合。`);
+    const choices = monsters[this.enemy.speciesId].skills.filter(
+      (id) => skills[id].mpCost <= this.enemy.currentMp,
+    );
+    const enemySkill = choices[Math.floor(Math.random() * choices.length)];
+    if (enemySkill) {
+      this.enemy.currentMp -= skills[enemySkill].mpCost;
+      await this.doAttack(this.enemy, this.player, enemySkill, false);
+      if (this.player.currentHp <= 0) {
+        this.permanentDeath(this.player);
+        if (!GameState.data.team.some((m) => m.currentHp > 0)) return this.lose();
+        return this.forceSwitch();
+      }
+    } else {
+      this.log.add(`${monsters[this.enemy.speciesId].name} 也没有足够的 MP。`);
+    }
+    this.round++;
     this.lock = false;
     this.updateButtons();
   }
@@ -462,17 +510,22 @@ export class BattleScene extends BaseScene {
     this.log = new BattleLog(this, 48, 570);
 
     this.buttons = [];
-    const actions = this.player.learnedSkills.map((id) => ({id,label:`${skills[id].name}  MP ${skills[id].mpCost}`, run:() => this.turn(id), kind:"skill"}));
+    const actions = [...this.player.learnedSkills, "dodge"].map((id) => ({id,label:`${skills[id].name} ·${skills[id].mpCost}`, run:() => this.turn(id), kind:"skill"}));
     actions.push({label:"切换",run:() => this.switchMenu(),kind:"switch"});
     actions.push({label:`捕捉 ×${GameState.data.devices}`,run:() => this.capture(),kind:"capture"});
     actions.push({label:"撤退",run:() => this.run(),kind:"run"});
+    this.skillButtons = [];
     actions.forEach((action,index) => {
-      const column=index%3,row=Math.floor(index/3);
-      const button=this.button(720+column*185,585+row*62,action.label,action.run,{width:165});
+      const column=index%4,row=Math.floor(index/4);
+      const button=this.button(690+column*145,585+row*62,action.label,action.run,{width:135});
       this.buttons.push(button);
-      if(action.kind==="skill")button.skillId=action.id;
+      if(action.kind==="skill"){
+        button.skillId=action.id;
+        this.skillButtons.push(button);
+      }
       if(action.kind==="capture")this.captureBtn=button;
     });
+    this.endTurnBtn=this.button(690,585,"结束回合",()=>this.endTurn(),{width:135}).setVisible(false);
     this.updateButtons();
   }
   lose() {
