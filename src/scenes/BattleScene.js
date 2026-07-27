@@ -415,12 +415,12 @@ export class BattleScene extends BaseScene {
 
     const enemyPanel = this.add.graphics();
     enemyPanel.fillStyle(0x382f36, 0.96);
-    enemyPanel.fillPoints([{x:650,y:88},{x:1072,y:88},{x:1037,y:165},{x:615,y:165}], true);
+    enemyPanel.fillPoints([{x:760,y:72},{x:1080,y:72},{x:1054,y:134},{x:734,y:134}], true);
     enemyPanel.lineStyle(2, this.actualType === "elite" ? 0xd987f0 : this.actualType === "boss" ? THEME.danger : THEME.gold, 1);
-    enemyPanel.strokePoints([{x:650,y:88},{x:1072,y:88},{x:1037,y:165},{x:615,y:165}], true);
-    this.add.text(680, 100, `${enemySpecies.name}${eliteTag || bossTag}  Lv.${this.enemy.level}`, {fontSize: "21px", fontStyle: "bold", color: THEME.text});
-    this.add.text(1015, 102, enemySpecies.type.toUpperCase(), {fontSize: "16px", color: THEME.muted}).setOrigin(1, 0);
-    this.eHp = new HealthBar(this, 680, 142, 350);
+    enemyPanel.strokePoints([{x:760,y:72},{x:1080,y:72},{x:1054,y:134},{x:734,y:134}], true);
+    this.add.text(760, 80, `${enemySpecies.name}${eliteTag || bossTag}  Lv.${this.enemy.level}`, {fontSize: "18px", fontStyle: "bold", color: THEME.text});
+    this.add.text(1038, 82, enemySpecies.type.toUpperCase(), {fontSize: "14px", color: THEME.muted}).setOrigin(1, 0);
+    this.eHp = new HealthBar(this, 760, 116, 278, THEME.danger);
     this.eHp.set(this.enemy.currentHp, this.enemy.maxOverride || statsOf(this.enemy).maxHp);
 
     const playerPanel = this.add.graphics();
@@ -430,7 +430,7 @@ export class BattleScene extends BaseScene {
     playerPanel.strokePoints([{x:41,y:460},{x:463,y:460},{x:498,y:552},{x:73,y:552}], true);
     this.add.text(68, 470, `${playerSpecies.name}  Lv.${this.player.level}`, {fontSize: "21px", fontStyle: "bold", color: THEME.text});
     this.add.text(438, 472, playerSpecies.type.toUpperCase(), {fontSize: "16px", color: THEME.muted}).setOrigin(1, 0);
-    this.pHp = new HealthBar(this, 68, 520, 350);
+    this.pHp = new HealthBar(this, 68, 520, 350, 0x65d68a);
     this.pHp.set(this.player.currentHp, statsOf(this.player).maxHp);
     this.enemyG = renderMonster(this, 250, 235, this.enemy.speciesId, 1.15);
     this.playerG = renderMonster(this, 955, 420, this.player.speciesId, 1.65, {backView:true});
