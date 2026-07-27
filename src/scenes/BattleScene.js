@@ -51,6 +51,8 @@ export class BattleScene extends BaseScene {
         es.attack * ((this.stage.atkMod || 1) - 1),
       );
     this.player = GameState.data.team.find((m) => m.currentHp > 0);
+    this.player.currentMp = statsOf(this.player).maxMp;
+    this.enemy.currentMp = statsOf(this.enemy).maxMp;
     this.battleStarterInstanceId = this.player.instanceId;
     GameState.data.discovered = [
       ...new Set([...GameState.data.discovered, id]),
@@ -131,17 +133,30 @@ export class BattleScene extends BaseScene {
     this.captureBtn?.setDisabled(!cap || this.lock);
     this.buttons?.forEach((b) => {
       if (b !== this.captureBtn)
-        b.setDisabled(this.lock || b.text.text === "撤退");
+        b.setDisabled(
+          this.lock ||
+          b.text.text === "撤退" ||
+          (b.skillId && this.player.currentMp < skills[b.skillId].mpCost),
+        );
     });
   }
   async turn(skill) {
     if (this.lock) return;
+    const selectedSkill = skills[skill];
+    if (this.player.currentMp < selectedSkill.mpCost) {
+      this.toast("MP 不足，请使用撞击或切换精灵");
+      return;
+    }
+    this.player.currentMp -= selectedSkill.mpCost;
     this.lock = true;
     this.updateButtons();
-    const enemySkill =
-      monsters[this.enemy.speciesId].skills[
-        Math.floor(Math.random() * monsters[this.enemy.speciesId].skills.length)
-      ];
+    const affordableEnemySkills = monsters[this.enemy.speciesId].skills.filter(
+      (id) => skills[id].mpCost <= this.enemy.currentMp,
+    );
+    const enemySkill = affordableEnemySkills[
+      Math.floor(Math.random() * affordableEnemySkills.length)
+    ] || "tackle";
+    this.enemy.currentMp -= skills[enemySkill].mpCost;
     const playerSpeed = statsOf(this.player).speed;
     const enemySpeed = statsOf(this.enemy).speed;
     // 每次选择攻击后都重新比较当前出战灵兽的速度；同速时随机先手。
@@ -198,6 +213,8 @@ export class BattleScene extends BaseScene {
       this.enemy.maxOverride || statsOf(this.enemy).maxHp,
     );
     this.pHp.set(this.player.currentHp, statsOf(this.player).maxHp);
+    this.eMp.set(this.enemy.currentMp, statsOf(this.enemy).maxMp);
+    this.pMp.set(this.player.currentMp, statsOf(this.player).maxMp);
     await wait(this, 550);
   }
   async capture() {
@@ -415,13 +432,15 @@ export class BattleScene extends BaseScene {
 
     const enemyPanel = this.add.graphics();
     enemyPanel.fillStyle(0x382f36, 0.96);
-    enemyPanel.fillPoints([{x:760,y:72},{x:1080,y:72},{x:1054,y:134},{x:734,y:134}], true);
+    enemyPanel.fillPoints([{x:760,y:72},{x:1080,y:72},{x:1054,y:146},{x:734,y:146}], true);
     enemyPanel.lineStyle(2, this.actualType === "elite" ? 0xd987f0 : this.actualType === "boss" ? THEME.danger : THEME.gold, 1);
-    enemyPanel.strokePoints([{x:760,y:72},{x:1080,y:72},{x:1054,y:134},{x:734,y:134}], true);
+    enemyPanel.strokePoints([{x:760,y:72},{x:1080,y:72},{x:1054,y:146},{x:734,y:146}], true);
     this.add.text(760, 80, `${enemySpecies.name}${eliteTag || bossTag}  Lv.${this.enemy.level}`, {fontSize: "18px", fontStyle: "bold", color: THEME.text});
     this.add.text(1038, 82, enemySpecies.type.toUpperCase(), {fontSize: "14px", color: THEME.muted}).setOrigin(1, 0);
     this.eHp = new HealthBar(this, 760, 116, 278, THEME.danger);
     this.eHp.set(this.enemy.currentHp, this.enemy.maxOverride || statsOf(this.enemy).maxHp);
+    this.eMp = new HealthBar(this, 760, 134, 278, 0x4f8fe8);
+    this.eMp.set(this.enemy.currentMp, statsOf(this.enemy).maxMp);
 
     const playerPanel = this.add.graphics();
     playerPanel.fillStyle(0x382f36, 0.96);
@@ -432,6 +451,8 @@ export class BattleScene extends BaseScene {
     this.add.text(438, 472, playerSpecies.type.toUpperCase(), {fontSize: "16px", color: THEME.muted}).setOrigin(1, 0);
     this.pHp = new HealthBar(this, 68, 520, 350, 0x65d68a);
     this.pHp.set(this.player.currentHp, statsOf(this.player).maxHp);
+    this.pMp = new HealthBar(this, 68, 540, 350, 0x4f8fe8);
+    this.pMp.set(this.player.currentMp, statsOf(this.player).maxMp);
     this.enemyG = renderMonster(this, 250, 235, this.enemy.speciesId, 1.15);
     this.playerG = renderMonster(this, 955, 420, this.player.speciesId, 1.65, {backView:true});
     this.tweens.add({targets:this.enemyG,y:this.enemyG.y-2,duration:1150,ease:"Sine.easeInOut",yoyo:true,repeat:-1});
@@ -441,7 +462,7 @@ export class BattleScene extends BaseScene {
     this.log = new BattleLog(this, 48, 570);
 
     this.buttons = [];
-    const actions = this.player.learnedSkills.map((id) => ({label:skills[id].name, run:() => this.turn(id), kind:"skill"}));
+    const actions = this.player.learnedSkills.map((id) => ({id,label:`${skills[id].name}  MP ${skills[id].mpCost}`, run:() => this.turn(id), kind:"skill"}));
     actions.push({label:"切换",run:() => this.switchMenu(),kind:"switch"});
     actions.push({label:`捕捉 ×${GameState.data.devices}`,run:() => this.capture(),kind:"capture"});
     actions.push({label:"撤退",run:() => this.run(),kind:"run"});
@@ -449,6 +470,7 @@ export class BattleScene extends BaseScene {
       const column=index%3,row=Math.floor(index/3);
       const button=this.button(720+column*185,585+row*62,action.label,action.run,{width:165});
       this.buttons.push(button);
+      if(action.kind==="skill")button.skillId=action.id;
       if(action.kind==="capture")this.captureBtn=button;
     });
     this.updateButtons();
