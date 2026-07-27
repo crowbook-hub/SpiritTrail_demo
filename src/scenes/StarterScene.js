@@ -6,7 +6,7 @@ import {GameState} from '../systems/GameState.js';
 import {confirmModal} from '../ui/ConfirmationModal.js';
 import {THEME} from '../config/theme.js';
 
-const CARD_COLORS={wood:0x79d56e,water:0x58b9f2,fire:0xff8a48};
+const CARD_COLORS={grass:0x79d56e,water:0x58b9f2,fire:0xff8a48};
 
 export class StarterScene extends BaseScene{
  constructor(){super('StarterScene')}
@@ -47,7 +47,7 @@ export class StarterScene extends BaseScene{
   const monster=renderMonster(this,x,250,id,1.02);
   this.tweens.add({targets:monster,y:monster.y-2,duration:1200+Math.random()*250,yoyo:true,repeat:-1,ease:'Sine.easeInOut'});
   this.drawTypeIcon(x-112,349,species.type,color,.8);
-  const typeLabel=species.type==='wood'?'GRASS':species.type.toUpperCase();
+  const typeLabel=species.type.toUpperCase();
   this.add.text(x,350,`${species.name} · ${typeLabel}`,{fontSize:'24px',fontStyle:'bold',color:'#f3f7ff'}).setOrigin(.5);
   frame.lineStyle(1,color,.7);frame.lineBetween(x-125,382,x+125,382);frame.fillStyle(color,1);frame.fillPoints([{x:x,y:377},{x:x+5,y:382},{x:x,y:387},{x:x-5,y:382}],true);
   this.add.text(x-72,408,`HP ${stats.maxHp}\n防御 ${stats.defense}`,{fontSize:'17px',color:'#b8c5d8',lineSpacing:10}).setOrigin(.5,0);

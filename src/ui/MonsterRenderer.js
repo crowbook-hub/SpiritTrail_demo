@@ -27,7 +27,7 @@ export const renderMonster=(scene,x,y,speciesId,scale=1,{backView=false}={})=>{
  const s=monsters[speciesId]||monsters.sproutling,c=THEME[s.type],g=scene.add.graphics();
  g.fillStyle(c,1);
  if(s.type==='water'){g.fillCircle(x,y+8,43*scale);g.fillTriangle(x,y-58*scale,x-32*scale,y,x+32*scale,y)}
- else if(s.type==='wood'){g.fillCircle(x,y,45*scale);g.fillEllipse(x-28*scale,y-42*scale,32*scale,55*scale);g.fillEllipse(x+28*scale,y-42*scale,32*scale,55*scale)}
+ else if(s.type==='grass'){g.fillCircle(x,y,45*scale);g.fillEllipse(x-28*scale,y-42*scale,32*scale,55*scale);g.fillEllipse(x+28*scale,y-42*scale,32*scale,55*scale)}
  else{g.fillCircle(x,y,45*scale);g.fillTriangle(x-28*scale,y-24*scale,x,y-75*scale,x+28*scale,y-24*scale)}
  g.fillStyle(0xffffff);g.fillCircle(x-15*scale,y-5*scale,7*scale);g.fillCircle(x+15*scale,y-5*scale,7*scale);
  g.fillStyle(0x182038);g.fillCircle(x-15*scale,y-5*scale,3*scale);g.fillCircle(x+15*scale,y-5*scale,3*scale);
