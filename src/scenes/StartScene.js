@@ -22,11 +22,11 @@ export class StartScene extends BaseScene{
   this.add.text(640,112,'灵迹远征',{fontSize:'62px',fontStyle:'bold',color:'#f4fbff',stroke:'#10243a',strokeThickness:8}).setOrigin(.5);
   this.add.text(640,174,'SPIRIT TRAIL',{fontSize:'17px',letterSpacing:8,color:THEME.accentCss}).setOrigin(.5);
   const hasSave=SaveSystem.hasValidSave();
-  this.button(640,320,'开始新远征',()=>{
+  this.button(640,310,'开始新远征',()=>{
    const start=()=>{GameState.newGame();this.scene.start('StarterScene')};
    hasSave?confirmModal(this,'已有远征记录，是否重新开始？',start):start();
-  },{width:280});
-  this.button(640,385,'继续远征',()=>{
+  },{width:310,height:56,fontSize:'22px'});
+  this.button(640,400,'继续远征',()=>{
    GameState.load();
    if(GameState.data.runFailed){
     GameState.newGame();
@@ -35,7 +35,7 @@ export class StartScene extends BaseScene{
    }
    const target=GameState.data.starterChosen?'MapScene':'StarterScene';
    this.scene.start(target);
-  },{width:280,disabled:!hasSave});
+  },{width:310,height:56,fontSize:'22px',disabled:!hasSave});
   this.add.text(640,665,'鼠标点击操作　·　进度自动保存在本地',{fontSize:'15px',color:'#a8bfca'}).setOrigin(.5);
   this.tweens.add({targets:this.add.circle(640,138,98,THEME.accent,.08),alpha:.18,scale:1.12,duration:1800,yoyo:true,repeat:-1,ease:'Sine.easeInOut'});
  }
